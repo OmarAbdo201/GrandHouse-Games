@@ -1,0 +1,58 @@
+import type { Game } from "../types/game";
+
+export const mockGames: Game[] = [
+  {
+    id: "ps5-gow-ragnarok",
+    name: "God of War Ragnarok",
+    platform: "PS5",
+    sizeGb: 84,
+    price: 1800,
+    coverUrl: "",
+    isAvailable: true,
+  },
+  {
+    id: "ps5-spiderman-2",
+    name: "Marvel's Spider-Man 2",
+    platform: "PS5",
+    sizeGb: 98,
+    price: 2100,
+    coverUrl: "",
+    isAvailable: true,
+  },
+  {
+    id: "ps5-final-fantasy-xvi",
+    name: "Final Fantasy XVI",
+    platform: "PS5",
+    sizeGb: 150,
+    price: 1900,
+    coverUrl: "",
+    isAvailable: true,
+  },
+  {
+    id: "ps4-gta-v",
+    name: "Grand Theft Auto V",
+    platform: "PS4",
+    sizeGb: 105,
+    price: 900,
+    coverUrl: "",
+    isAvailable: true,
+  },
+  {
+    id: "ps4-red-dead-redemption-2",
+    name: "Red Dead Redemption 2",
+    platform: "PS4",
+    sizeGb: 150,
+    price: 1200,
+    coverUrl: "",
+    isAvailable: true,
+  },
+  {
+    id: "ps4-the-last-of-us-2",
+    name: "The Last of Us Part II",
+    platform: "PS4",
+    sizeGb: 80,
+    price: 1000,
+    coverUrl: "",
+    isAvailable: false,
+  },
+];
