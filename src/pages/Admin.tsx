@@ -128,7 +128,7 @@ export function Admin() {
       const source: Blob | null = file
         ? file
         : fetchedCover
-          ? await (await fetch(fetchedCover)).blob()
+          ? await (await fetch(`/api/cover-proxy?url=${encodeURIComponent(fetchedCover)}`)).blob()
           : null;
 
       if (source) {
