@@ -4,7 +4,9 @@ import { useSelection } from "../hooks/useSelection";
 import { GameSection } from "../components/GameSection";
 import { SelectionBar } from "../components/SelectionBar";
 import { SearchBar } from "../components/SearchBar";
+import { supabase } from "../lib/supabase";
 import type { Platform } from "../types/game";
+import "./Catalog.css";
 
 export function Catalog() {
   const { games, loading, error } = useGames();
@@ -21,6 +23,15 @@ export function Catalog() {
       ),
     [games, platform, query]
   );
+
+  function handleToggle(id: string) {
+    const wasSelected = selection.selectedIds.has(id);
+    selection.toggle(id);
+    if (!wasSelected) {
+      // زوّد عداد الاختيار مرة واحدة عند الاختيار بس
+      supabase.rpc("increment_select_count", { game_id: id }).then(() => {});
+    }
+  }
 
   if (loading)
     return (
@@ -67,9 +78,13 @@ export function Catalog() {
           title={`ألعاب ${platform}`}
           games={filtered}
           selectedIds={selection.selectedIds}
-          onToggle={selection.toggle}
+          onToggle={handleToggle}
         />
       )}
+
+      <footer className="site-footer">
+        <p>Grand House Games — اختار لعبتك وابعتها واتساب وهنجهزها لك</p>
+      </footer>
 
       <SelectionBar
         selected={selection.selected}

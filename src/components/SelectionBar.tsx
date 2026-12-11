@@ -1,5 +1,6 @@
 import { HDD_OPTIONS } from "../hooks/useSelection";
 import type { Game } from "../types/game";
+import "./SelectionBar.css";
 
 interface Props {
   selected: Game[];

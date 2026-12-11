@@ -1,5 +1,6 @@
 import type { Game } from "../types/game";
 import { GameCard } from "./GameCard";
+import "./GameSection.css";
 
 interface Props {
   title: string;

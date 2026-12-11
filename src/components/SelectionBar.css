@@ -1,0 +1,82 @@
+.selection-bar {
+  position: fixed;
+  z-index: 10;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(94vw, 800px);
+  padding: 16px 20px;
+  transform: translateX(-50%);
+  border: 1px solid #2b3d6b;
+  border-radius: 20px;
+  background: rgba(8, 13, 30, .97);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, .5);
+  font-weight: 700;
+}
+
+.track {
+  flex: 1;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1f2937;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transition: width .3s;
+}
+
+.fill.over {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.selection-bar select {
+  padding: 9px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #1f2937;
+  color: #fff;
+}
+
+.whatsapp-btn {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #16a34a, #25d366);
+  box-shadow: 0 8px 24px rgba(37, 211, 102, .3);
+  color: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+  transition: filter .2s, transform .1s;
+}
+
+.whatsapp-btn:hover {
+  filter: brightness(1.1);
+}
+
+.whatsapp-btn:active {
+  transform: scale(.98);
+}
+
+.whatsapp-btn:disabled {
+  background: #334155;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .selection-bar {
+    flex-wrap: wrap;
+  }
+
+  .track {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

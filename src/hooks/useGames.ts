@@ -11,7 +11,7 @@ export function useGames() {
     supabase
       .from("games")
       .select("*")
-      .order("name")
+      .order("select_count", { ascending: false })
       .then(({ data, error }) => {
         if (error) setError(error.message);
         else
@@ -24,6 +24,7 @@ export function useGames() {
               price: row.price === null ? null : Number(row.price),
               coverUrl: row.cover_url,
               isAvailable: row.is_available,
+              selectCount: row.select_count ?? 0,
             }))
           );
         setLoading(false);

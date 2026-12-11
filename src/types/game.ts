@@ -4,8 +4,9 @@ export interface Game {
   id: string;
   name: string;
   platform: Platform;
-  sizeGb: number;        // حجم اللعبة على البلايستيشن بالجيجا
+  sizeGb: number;
   price: number | null;
   coverUrl: string;
   isAvailable: boolean;
+  selectCount: number;
 }

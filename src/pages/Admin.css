@@ -1,0 +1,167 @@
+.admin-form {
+  display: grid;
+  gap: 12px;
+  max-width: 460px;
+}
+
+.admin-form input,
+.admin-form select {
+  padding: 12px;
+  border: 1px solid #2b3d6b;
+  border-radius: 12px;
+  background: rgba(10, 16, 34, .85);
+  color: #fff;
+  font-size: 16px;
+}
+
+.admin-form button {
+  padding: 13px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.logout-btn {
+  padding: 10px 22px;
+  border: 1px solid #7f1d1d;
+  border-radius: 12px;
+  background: rgba(127, 29, 29, .25);
+  color: #fca5a5;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.logout-btn:hover {
+  background: rgba(127, 29, 29, .45);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  margin: 22px 0 8px;
+}
+
+.stat {
+  padding: 18px;
+  border: 1px solid #2b3d6b;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(32, 45, 80, .85), rgba(12, 19, 40, .95));
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  color: #60a5fa;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.stat span {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.cancel-btn {
+  background: #334155 !important;
+}
+
+.admin-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid #263354;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, .8);
+}
+
+.admin-row.off {
+  opacity: .55;
+}
+
+.admin-row img,
+.admin-thumb {
+  width: 52px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.admin-thumb {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #1d4ed8, #7c3aed);
+  font-size: 24px;
+}
+
+.admin-info {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.admin-info span {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-actions button {
+  padding: 8px 16px;
+  border: 1px solid #2b3d6b;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.admin-actions button:hover {
+  background: #263354;
+}
+
+.admin-actions button.danger {
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+.admin-actions button.danger:hover {
+  background: rgba(127, 29, 29, .35);
+}
+
+@media (max-width: 560px) {
+  .admin-row {
+    flex-wrap: wrap;
+  }
+
+  .admin-actions {
+    width: 100%;
+  }
+
+  .admin-actions button {
+    flex: 1;
+  }
+}

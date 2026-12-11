@@ -1,4 +1,5 @@
 import type { Game } from "../types/game";
+import "./GameCard.css";
 
 interface Props {
   game: Game;
@@ -27,6 +28,9 @@ export function GameCard({ game, selected, onToggle }: Props) {
           <span>💾 {game.sizeGb} GB</span>
           {game.price !== null && <span className="price">{game.price} جنيه</span>}
         </div>
+        {game.selectCount > 0 && (
+          <p className="select-count">🔥 اختارها {game.selectCount} عميل</p>
+        )}
         <button onClick={() => onToggle(game.id)} disabled={!game.isAvailable}>
           {!game.isAvailable ? "غير متاحة حاليًا" : selected ? "✓ مختارة — اضغط للإلغاء" : "اختار اللعبة"}
         </button>
