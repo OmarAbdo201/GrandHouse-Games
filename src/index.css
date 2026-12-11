@@ -264,3 +264,21 @@ body::before {
   .selection-bar { flex-wrap: wrap; }
   .track { order: 3; flex-basis: 100%; }
 }
+
+.whatsapp-btn {
+  border: 0;
+  cursor: pointer;
+  padding: 12px 20px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #16a34a, #25d366);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 15px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, .4);
+  transition: filter .2s, transform .1s;
+}
+.whatsapp-btn:hover { filter: brightness(1.1); }
+.whatsapp-btn:active { transform: scale(.98); }
+.whatsapp-btn:disabled { background: #334155; box-shadow: none; cursor: not-allowed; }

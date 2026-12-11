@@ -72,7 +72,7 @@ export function Catalog() {
       )}
 
       <SelectionBar
-        count={selection.selected.length}
+        selected={selection.selected}
         totalGb={selection.totalGb}
         hddGb={selection.hddGb}
         onHddChange={selection.setHddGb}
