@@ -10,13 +10,14 @@ export function Admin() {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("");
 
-  // فورم الإضافة / التعديل
   const [editing, setEditing] = useState<Game | null>(null);
   const [name, setName] = useState("");
   const [platform, setPlatform] = useState<Platform>("PS5");
   const [sizeGb, setSizeGb] = useState("");
   const [price, setPrice] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [fetchedCover, setFetchedCover] = useState("");
+  const [fetching, setFetching] = useState(false);
 
   const { games, loading } = useGames();
   const [list, setList] = useState<Game[]>([]);
@@ -38,6 +39,31 @@ export function Admin() {
     setUser(null);
   }
 
+  async function fetchCover() {
+    if (!name.trim()) return setStatus("اكتب اسم اللعبة الأول");
+    setFetching(true);
+    setStatus("بدور على الغلاف...");
+    try {
+      const key = import.meta.env.VITE_RAWG_API_KEY;
+      const res = await fetch(
+        `https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(name)}&page_size=1`
+      );
+      const data = await res.json();
+      const img = data.results?.[0]?.background_image;
+      if (!img) {
+        setFetchedCover("");
+        setStatus("ملقيتش صورة للعبة دي، جرب تعدل الاسم أو ارفع صورة يدويًا");
+      } else {
+        setFetchedCover(img);
+        setFile(null);
+        setStatus("لقيت الغلاف ✓ هيترفع على الـStorage لما تحفظ");
+      }
+    } catch {
+      setStatus("حصل خطأ في البحث، اتأكد من مفتاح RAWG والنت");
+    }
+    setFetching(false);
+  }
+
   function startEdit(game: Game) {
     setEditing(game);
     setName(game.name);
@@ -45,12 +71,13 @@ export function Admin() {
     setSizeGb(String(game.sizeGb));
     setPrice(game.price === null ? "" : String(game.price));
     setFile(null);
+    setFetchedCover("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetForm() {
     setEditing(null);
-    setName(""); setSizeGb(""); setPrice(""); setFile(null);
+    setName(""); setSizeGb(""); setPrice(""); setFile(null); setFetchedCover("");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -58,9 +85,17 @@ export function Admin() {
     setStatus("جاري الحفظ...");
 
     let coverUrl = editing?.coverUrl ?? "";
-    if (file) {
-      const path = `${Date.now()}.${file.name.split(".").pop()}`;
-      const { error } = await supabase.storage.from("covers").upload(path, file);
+
+    const source: Blob | null = file
+      ? file
+      : fetchedCover
+        ? await (await fetch(fetchedCover)).blob()
+        : null;
+
+    if (source) {
+      const ext = file ? file.name.split(".").pop() : "jpg";
+      const path = `${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("covers").upload(path, source);
       if (error) return setStatus("خطأ في رفع الصورة: " + error.message);
       coverUrl = supabase.storage.from("covers").getPublicUrl(path).data.publicUrl;
     }
@@ -86,7 +121,7 @@ export function Admin() {
       setList((prev) => [...prev, {
         id: data.id, name, platform,
         sizeGb: Number(sizeGb), price: payload.price,
-        coverUrl, isAvailable: true,
+        coverUrl, isAvailable: true, selectCount: 0,
       }]);
       setStatus("اتضافت اللعبة ✓");
     }
@@ -142,14 +177,22 @@ export function Admin() {
 
       <h2>{editing ? `تعديل: ${editing.name}` : "إضافة لعبة جديدة"}</h2>
       <form className="admin-form" onSubmit={handleSubmit}>
-        <input placeholder="اسم اللعبة" value={name} onChange={(e) => setName(e.target.value)} required />
+        <div className="name-row">
+          <input placeholder="اسم اللعبة" value={name} onChange={(e) => setName(e.target.value)} required />
+          <button type="button" className="fetch-btn" onClick={fetchCover} disabled={fetching}>
+            {fetching ? "بدور..." : "🖼️ هات الغلاف"}
+          </button>
+        </div>
+        {fetchedCover && (
+          <img className="cover-preview" src={fetchedCover} alt="معاينة الغلاف" />
+        )}
         <select value={platform} onChange={(e) => setPlatform(e.target.value as Platform)}>
           <option>PS5</option>
           <option>PS4</option>
         </select>
         <input placeholder="الحجم بالجيجا" type="number" step="0.1" value={sizeGb} onChange={(e) => setSizeGb(e.target.value)} required />
         <input placeholder="السعر (اختياري)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
-        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <input type="file" accept="image/*" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setFetchedCover(""); }} />
         <button type="submit">{editing ? "حفظ التعديل" : "حفظ اللعبة"}</button>
         {editing && (
           <button type="button" className="cancel-btn" onClick={resetForm}>إلغاء التعديل</button>

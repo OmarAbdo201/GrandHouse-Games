@@ -80,3 +80,25 @@
     flex-basis: 100%;
   }
 }
+@media (max-width: 560px) {
+  .selection-bar {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    padding: 12px 14px;
+    gap: 8px 12px;
+    font-size: 14px;
+  }
+  .track {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .selection-bar select {
+    padding: 7px;
+    font-size: 14px;
+  }
+  .whatsapp-btn {
+    flex: 1;
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+}
