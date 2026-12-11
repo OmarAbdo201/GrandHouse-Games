@@ -16,6 +16,7 @@ export function Admin() {
   const [sizeGb, setSizeGb] = useState("");
   const [price, setPrice] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [coverOptions, setCoverOptions] = useState<string[]>([]);
   const [fetchedCover, setFetchedCover] = useState("");
   const [fetching, setFetching] = useState(false);
 
@@ -42,24 +43,59 @@ export function Admin() {
   async function fetchCover() {
     if (!name.trim()) return setStatus("اكتب اسم اللعبة الأول");
     setFetching(true);
-    setStatus("بدور على الغلاف...");
+    setStatus("بدور على الأغلفة الرسمية...");
     try {
-      const key = import.meta.env.VITE_RAWG_API_KEY;
-      const res = await fetch(
-        `https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(name)}&page_size=1`
+      const key = import.meta.env.VITE_STEAMGRIDDB_API_KEY;
+      const headers = { Authorization: `Bearer ${key}` };
+
+      const searchRes = await fetch(
+        `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent(name)}`,
+        { headers }
       );
-      const data = await res.json();
-      const img = data.results?.[0]?.background_image;
-      if (!img) {
+      const searchData = await searchRes.json();
+      const results: any[] = searchData.data ?? [];
+      const exact = results.find(
+        (g) => g.name.toLowerCase() === name.trim().toLowerCase()
+      );
+      const gameId = (exact ?? results[0])?.id;
+      if (!gameId) {
+        setCoverOptions([]);
         setFetchedCover("");
-        setStatus("ملقيتش صورة للعبة دي، جرب تعدل الاسم أو ارفع صورة يدويًا");
+        setStatus("ملقيتش اللعبة دي، جرب تعدل الاسم أو ارفع صورة يدويًا");
+        setFetching(false);
+        return;
+      }
+
+      let gridsRes = await fetch(
+        `https://www.steamgriddb.com/api/v2/grids/game/${gameId}?dimensions=600x900&types=static&nsfw=false&humor=false`,
+        { headers }
+      );
+      let gridsData = await gridsRes.json();
+      if (!gridsData.data?.length) {
+        gridsRes = await fetch(
+          `https://www.steamgriddb.com/api/v2/grids/game/${gameId}?types=static&nsfw=false&humor=false`,
+          { headers }
+        );
+        gridsData = await gridsRes.json();
+      }
+
+      const options: string[] = (gridsData.data ?? [])
+        .sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0))
+        .slice(0, 6)
+        .map((g: any) => g.url);
+
+      if (options.length === 0) {
+        setCoverOptions([]);
+        setFetchedCover("");
+        setStatus("اللعبة موجودة بس مفيش أغلفة متاحة، ارفع صورة يدويًا");
       } else {
-        setFetchedCover(img);
+        setCoverOptions(options);
+        setFetchedCover(options[0]);
         setFile(null);
-        setStatus("لقيت الغلاف ✓ هيترفع على الـStorage لما تحفظ");
+        setStatus("اختر الغلاف الرسمي من النتائج، وهيترفع على الـStorage لما تحفظ");
       }
     } catch {
-      setStatus("حصل خطأ في البحث، اتأكد من مفتاح RAWG والنت");
+      setStatus("حصل خطأ في البحث، اتأكد من مفتاح SteamGridDB والنت");
     }
     setFetching(false);
   }
@@ -71,13 +107,15 @@ export function Admin() {
     setSizeGb(String(game.sizeGb));
     setPrice(game.price === null ? "" : String(game.price));
     setFile(null);
+    setCoverOptions([]);
     setFetchedCover("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetForm() {
     setEditing(null);
-    setName(""); setSizeGb(""); setPrice(""); setFile(null); setFetchedCover("");
+    setName(""); setSizeGb(""); setPrice(""); setFile(null);
+    setCoverOptions([]); setFetchedCover("");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -86,18 +124,27 @@ export function Admin() {
 
     let coverUrl = editing?.coverUrl ?? "";
 
-    const source: Blob | null = file
-      ? file
-      : fetchedCover
-        ? await (await fetch(fetchedCover)).blob()
-        : null;
+    try {
+      const source: Blob | null = file
+        ? file
+        : fetchedCover
+          ? await (await fetch(fetchedCover)).blob()
+          : null;
 
-    if (source) {
-      const ext = file ? file.name.split(".").pop() : "jpg";
-      const path = `${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from("covers").upload(path, source);
-      if (error) return setStatus("خطأ في رفع الصورة: " + error.message);
-      coverUrl = supabase.storage.from("covers").getPublicUrl(path).data.publicUrl;
+      if (source) {
+        const ext = file ? file.name.split(".").pop() : "jpg";
+        const path = `${Date.now()}.${ext}`;
+        const { error } = await supabase.storage
+          .from("covers")
+          .upload(path, source, {
+            contentType: source.type || "image/jpeg",
+            cacheControl: "31536000",
+          });
+        if (error) return setStatus("خطأ في رفع الصورة: " + error.message);
+        coverUrl = supabase.storage.from("covers").getPublicUrl(path).data.publicUrl;
+      }
+    } catch {
+      return setStatus("حصل خطأ أثناء تجهيز الصورة، جرب تاني أو ارفع صورة يدويًا");
     }
 
     const payload = {
@@ -183,16 +230,28 @@ export function Admin() {
             {fetching ? "بدور..." : "🖼️ هات الغلاف"}
           </button>
         </div>
-        {fetchedCover && (
-          <img className="cover-preview" src={fetchedCover} alt="معاينة الغلاف" />
+
+        {coverOptions.length > 0 && (
+          <div className="cover-options">
+            {coverOptions.map((url) => (
+              <img
+                key={url}
+                src={url}
+                alt="غلاف مقترح"
+                className={fetchedCover === url ? "cover-option selected" : "cover-option"}
+                onClick={() => setFetchedCover(url)}
+              />
+            ))}
+          </div>
         )}
+
         <select value={platform} onChange={(e) => setPlatform(e.target.value as Platform)}>
           <option>PS5</option>
           <option>PS4</option>
         </select>
         <input placeholder="الحجم بالجيجا" type="number" step="0.1" value={sizeGb} onChange={(e) => setSizeGb(e.target.value)} required />
         <input placeholder="السعر (اختياري)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
-        <input type="file" accept="image/*" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setFetchedCover(""); }} />
+        <input type="file" accept="image/*" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setFetchedCover(""); setCoverOptions([]); }} />
         <button type="submit">{editing ? "حفظ التعديل" : "حفظ اللعبة"}</button>
         {editing && (
           <button type="button" className="cancel-btn" onClick={resetForm}>إلغاء التعديل</button>

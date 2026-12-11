@@ -165,3 +165,23 @@
     flex: 1;
   }
 }
+
+.cover-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.cover-option {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #263354;
+  cursor: pointer;
+  transition: border-color .2s, transform .15s;
+}
+.cover-option:hover { transform: translateY(-3px); }
+.cover-option.selected {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 1px #22c55e, 0 10px 28px rgba(34, 197, 94, .35);
+}
